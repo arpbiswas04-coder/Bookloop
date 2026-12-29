@@ -401,7 +401,7 @@ body[data-page=home] #orbit{height:100%;min-height:0;flex:1;overflow:clip;paddin
 body:is([data-page=activity],[data-page=chats],[data-page=notifications]){isolation:isolate;padding:0}
 
 body:is([data-page=activity],[data-page=chats],[data-page=notifications]) #main{padding-top:116px}
-#main .activity{width:min(1060px,94%);max-width:none;margin:0 auto 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+#main .activity{width:min(1060px,94%);max-width:none;margin:0 auto 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .desk-heading,.ledger-head{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .activity :is(h1,h2,h3,.impact strong){font-family:DM,Arial,sans-serif;font-weight:700;letter-spacing:-.04em;-webkit-text-stroke:0}
 .activity .desk-heading h1{font-size:44px;line-height:1.12;letter-spacing:-.06em}
@@ -559,7 +559,22 @@ body:is([data-page=chats],[data-page=notifications]) #footer{display:none}
 :root[data-theme=light]{--gold-edge:#b47712;--gold:#976012;--gold-base:#73451a;--shine:#ffd477}
 .wordmark{display:block;width:150px;height:auto;color:var(--ink);overflow:visible}
 #header .brand .wordmark{width:clamp(108px,12vw,158px);margin-top:5px}
+#footer{
+  width:min(1060px,94%);margin:0 auto max(24px,env(safe-area-inset-bottom));
+  padding:6px 22px;gap:8px 16px;color:var(--ink);
+  background:color-mix(in srgb,var(--card) 72%,transparent);
+  border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(18px);
+  box-shadow:inset 0 1px #ffffff24;
+}
+#footer button{display:grid;place-items:center;min-height:44px}
 #footer .wordmark{width:105px}
+#footer span{gap:6px;font-weight:500}
+#footer span svg{color:var(--gold-base);flex:none}
+@media(max-width:720px){
+  #footer{width:92%;padding:4px 14px;font-size:12px;gap:0 10px;border-radius:16px}
+  #footer .wordmark{width:clamp(80px,24vw,100px)}
+  #footer span{max-width:60%;line-height:1.35}
+}
 .glint{stroke:var(--shine);stroke-dasharray:0 100;opacity:0}
 #launch{
  position:fixed;inset:0;z-index:9999;display:grid;place-items:center;align-content:center;

@@ -261,7 +261,9 @@ function header() {
   profileLens.observe($('.profile-options'));
   menuLens.disconnect();
   menuLens.observe($('.home-bar'));
-  $('#footer').innerHTML=`<span><span aria-label="BookLoop">${wordmark}</span></span><span class="foot-prefs">${preferenceControls()}</span><span>Campus pickup only</span>`;
+  $('#footer').innerHTML=page==='activity'?
+    `<button data-do="home" aria-label="BookLoop home">${wordmark}</button>
+     <span>${icon('pin',16)}Campus pickup only</span>`:'';
 }
 function campuses(includeDemo=true){return [...new Set(books.filter(b=>b.status!=='withdrawn'&&(includeDemo||!b.demo)).map(b=>b.college))].sort();}
 function searchBar() {
