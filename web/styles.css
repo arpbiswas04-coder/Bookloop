@@ -3,7 +3,7 @@
 @font-face{font-family:Fraunces;font-weight:700;src:url(fonts/Fraunces_700Bold.ttf)}
 *{box-sizing:border-box}
 /* Library colours. The hero keeps the dark set in both appearances. */
-:root,.hero,[data-page=browse]:not(.searching) #header,[data-page=browse]:not(.searching) #search{--ink:#f7f3e9;--soft:#d3d6de;--blue:#ffc857;--line:#ffffff1a;--muted:#a3acc0;--pale:#ffffff0f;--surface:#ffffff0a;--card:#161f36;--page:#0d1322;--under:#0d1322;--glass:#1119308c;--bottom:#111930;--mat:#1c2740;--input:#ffffff0a;--hover:#ffffff40;
+:root,.hero{--ink:#f7f3e9;--soft:#d3d6de;--blue:#ffc857;--line:#ffffff1a;--muted:#a3acc0;--pale:#ffffff0f;--surface:#ffffff0a;--card:#161f36;--page:#0d1322;--under:#0d1322;--glass:#1119308c;--bottom:#111930;--mat:#1c2740;--input:#ffffff0a;--hover:#ffffff40;
 --fill:#ffc857;--on-fill:#1c1406;--press:#ffd988;--toast:#f7f3e9;--toast-text:#1c1406;--green:#9cc8ff;--mint:#7fb0ee2b;--amber:#ffb48a;--cream:#f2804926;--orange:#f28049;--field:#ffffff38;--chip:#f7f3e9;--chip-text:#1c1406;--s0:#ffc857;--s1:#7fb0ee;--s2:#e07a68;--s3:#5a678a;--bar:#ffffff2e}
 :root{color-scheme:dark}
 :root[data-theme=light]{color-scheme:light;--ink:#172038;--soft:#3b4560;--blue:#80520a;--line:#1720381f;--muted:#59637c;--pale:#eceff7;--surface:#fff;--card:#fff;--page:#f6f7fb;--under:#f6f7fb;--glass:#ffffffd9;--bottom:#fff;--mat:#e0e5f0;--input:#fff;--hover:#80520a66;--toast:#172038;--toast-text:#fff;--green:#1d4f8f;--mint:#dbe8fb;--amber:#7b4a0c;--cream:#fdf0d3;--field:#a9b2c6;--chip:#172038;--chip-text:#fff;--s0:#eda71f;--s1:#80520a;--s2:#e07a68;--s3:#b9c1d4;--bar:#cdd5e6}
@@ -286,9 +286,6 @@ dialog::backdrop{background:#04060cb3;backdrop-filter:blur(3px)}
 .review .thumbs:empty{display:none}
 a{color:var(--blue)}
 a.btn{text-decoration:none;color:var(--ink);display:flex}
-.foot-prefs{flex-wrap:wrap;gap:8px 16px}
-.foot-prefs label{display:flex;align-items:center;gap:6px;font-size:13px}
-.foot-prefs select{background:var(--card);border:1px solid var(--field);border-radius:10px;padding:8px}
 :lang(bn) h1,:lang(bn) h2,:lang(hi) h1,:lang(hi) h2,:lang(bn) .btn,:lang(hi) .btn{letter-spacing:0}
 :lang(bn) h1,:lang(bn) h2,:lang(hi) h1,:lang(hi) h2{line-height:1.35}
 #toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--toast);color:var(--toast-text);border-radius:14px;padding:12px 20px;opacity:0;pointer-events:none;z-index:5;width:max-content;max-width:90%}
@@ -334,7 +331,6 @@ footer{flex-wrap:wrap}
 :root{--find:clamp(170px,calc(100vw - 1010px),380px)}
 body:not([data-page=activity]) .brand{margin-right:calc(var(--find) + 34px)}
 .logo{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--fill);color:var(--on-fill)}
-footer .logo{width:24px;height:24px;border-radius:7px}
 #header nav{height:auto;margin:0 auto;gap:4px}
 #header nav button{height:auto;min-height:38px;border:0;border-radius:999px;padding:0 15px;font-weight:400;-webkit-text-stroke:.25px}
 #header nav .current{background:var(--pale);color:var(--ink)}
@@ -454,7 +450,7 @@ circle.m0{stroke:var(--s0)}circle.m1{stroke:var(--s1)}circle.m2{stroke:var(--s2)
 .btn{border-radius:999px}.metric.btn{border-radius:14px}.wish-link{border-radius:18px}.tabs,.tabs .btn{border-radius:999px}
 #chat .btn{border-radius:50%}
 .stack input,.stack select,.stack textarea{background:var(--input)}
-.stack select option,.foot-prefs option,.demo-bar option{background:var(--card);color:var(--ink)}
+.stack select option,.demo-bar option{background:var(--card);color:var(--ink)}
 dialog{border:1px solid var(--line)}
 footer.wrap{width:min(100% - 64px,1480px)}
 .activity{width:min(100% - 48px,740px)}

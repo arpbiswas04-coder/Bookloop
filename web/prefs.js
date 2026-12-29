@@ -10,14 +10,17 @@ const prefs=(()=>{
   function paint() {
     const dark=state.theme==='dark'||(state.theme==='system'&&system.matches);
     root.dataset.theme=dark?'dark':'light';
+    document.querySelector('.pendant')?.setAttribute('aria-checked',String(dark));
+    document.querySelectorAll('[data-pref="theme"]').forEach(select=>select.value=state.theme);
     root.lang=state.lang==='en'?'en-IN':state.lang;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark?'#0d1322':'#f6f7fb');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark?'#121212':'#f5f2ea');
   }
   state.set=(key,value)=>{
     state[key]=value;
     try { localStorage.setItem('bl:'+(key==='theme'?'look':key),JSON.stringify(value)); } catch {}
     paint();
   };
+  document.addEventListener('DOMContentLoaded',paint,{once:true});
   system.addEventListener('change',paint);
   paint();
   return state;
@@ -339,12 +342,17 @@ Create account|অ্যাকাউন্ট খুলুন|खाता ब�
 Forgot password|পাসওয়ার্ড ভুলে গেছি|पासवर्ड भूल गए
 Email|ইমেল|ईमेल
 Password|পাসওয়ার্ড|पासवर्ड
+Account settings|অ্যাকাউন্ট সেটিংস|खाता सेटिंग्स
+Switch students to try the other side of a pickup. Listings and photos stay on the local Python server.|পিকআপের অন্য দিকটি দেখতে শিক্ষার্থী বদলান। তালিকা ও ছবি স্থানীয় পাইথন সার্ভারে থাকে।|पिकअप का दूसरा पक्ष देखने के लिए छात्र बदलें। लिस्टिंग और फ़ोटो स्थानीय पायथन सर्वर पर रहती हैं।
 Local demo|লোকাল ডেমো|लोकल डेमो
 Language|ভাষা|भाषा
 Appearance|রঙের ধরন|रंग-रूप
 Same as device|ফোনের মতো|डिवाइस जैसा
 Light|হালকা|हल्का
 Dark|গাঢ়|गहरा
+Obsidian|অবসিডিয়ান|ऑब्सिडियन
+Switch to Light|হালকা থিম|लाइट थीम चुनें
+Switch to Obsidian|অবসিডিয়ান থিম|ऑब्सिडियन चुनें
 Email alerts|ইমেলে খবর|ईमेल सूचना
 Turn on|চালু করুন|चालू करें
 Turn off|বন্ধ করুন|बंद करें

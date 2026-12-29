@@ -7,6 +7,16 @@ from urllib.parse import urlsplit
 from app import MAX_BODY, handle, response
 from storage import LocalStore
 
+# Opt in with BOOKLOOP_MOBILE_PREVIEW=1, then open /mobile on this server.
+MOBILE_PREVIEW = os.environ.get("BOOKLOOP_MOBILE_PREVIEW") == "1"
+PHONE = b"""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BookLoop mobile preview</title><link rel="stylesheet" href="/mobile.css">
+<iframe title="BookLoop" src="/#browse" width="390" height="844"></iframe></html>"""
+PHONE_STYLE = b"""body{margin:0;display:grid;place-items:center;min-height:100dvh;background:#303030}
+iframe{border:0;border-radius:28px;box-shadow:0 0 0 7px #111,0 18px 60px #0007;
+max-width:calc(100vw - 24px);max-height:calc(100dvh - 32px)}"""
+
 
 class Handler(BaseHTTPRequestHandler):
     def serve(self):
@@ -18,10 +28,19 @@ class Handler(BaseHTTPRequestHandler):
             result = response(403, {"error": "Use localhost or 127.0.0.1."})
         elif length < 0 or length > MAX_BODY or self.headers.get("Transfer-Encoding"):
             result = response(413, {"error": "Invalid or excessive request size."})
+        elif MOBILE_PREVIEW and self.command == "GET" and self.path == "/mobile":
+            result = response(200, PHONE, "text/html; charset=utf-8")
+        elif MOBILE_PREVIEW and self.command == "GET" and self.path == "/mobile.css":
+            result = response(200, PHONE_STYLE, "text/css")
         else:
             result = handle(self.server.store, self.command, urlsplit(self.path).path,
                             dict(self.headers.items()), self.rfile.read(length))
         status, headers, body = result
+        if MOBILE_PREVIEW and headers["Content-Type"].startswith("text/html"):
+            headers["X-Frame-Options"] = "SAMEORIGIN"
+            headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(
+                "frame-ancestors 'none'", "frame-ancestors 'self'"
+            )
         self.send_response(status)
         for name, value in headers.items():
             self.send_header(name, value)

@@ -16,6 +16,7 @@
 !/web/app.js
 !/web/art/hero.svg
 !/web/art/mark.svg
+!/web/art/loop.svg
 !/web/fonts/DM-Sans-OFL.txt
 !/web/fonts/DMSans_400Regular.ttf
 !/web/fonts/DMSans_700Bold.ttf
@@ -39,7 +40,10 @@
 !/web/art/icon-192.png
 !/web/art/icon-512.png
 !/web/home.js
+!/web/orbit.js
+!/web/storefront.css
 !/web/art/library.webp
+!/web/art/reading-room.webp
 !/docs/
 !/docs/home.webp
 !/docs/campus-overview.jpg
@@ -49,3 +53,4 @@
 !/docs/price-guide.png
 !/docs/pickup-request.png
 !/docs/pickup-chat.png
+!/web/art/reading-room-mobile.webp
