@@ -2,26 +2,61 @@
 
 **A campus marketplace that gives used textbooks a second semester.** Built for AWS Winter Hacks.
 
-[Open the live app](https://1ivlqtpu90.execute-api.ap-southeast-2.amazonaws.com/) · [Desktop screenshots](#desktop-walkthrough) · [Mobile screenshots](#mobile-walkthrough) · [Architecture](#architecture) · [System flow](#system-flow) · [Run locally](#try-both-sides-locally) · [Credits](CREDITS.md)
+[Open the live app](https://1ivlqtpu90.execute-api.ap-southeast-2.amazonaws.com/) · [Project status](#project-status) · [Desktop screenshots](#desktop-walkthrough) · [Mobile screenshots](#mobile-walkthrough) · [Architecture](#architecture) · [System flow](#system-flow) · [Run locally](#try-both-sides-locally) · [Credits](CREDITS.md)
 
-![BookLoop front page with a library scene, campus figures and a featured book](docs/home.webp)
+![BookLoop front page at night: floating textbooks around the headline “Give your books a second semester”, a hanging lamp and the glass navigation bar](docs/home.jpg)
 
 ## Contents
 
-1. [The problem](#the-problem)
-2. [What BookLoop does](#what-bookloop-does)
+1. [Project status](#project-status)
+2. [The problem](#the-problem)
+3. [What BookLoop does](#what-bookloop-does)
    - [Desktop walkthrough](#desktop-walkthrough)
    - [Mobile walkthrough](#mobile-walkthrough)
-3. [Architecture](#architecture)
-4. [System flow](#system-flow)
-5. [Data model](#data-model)
-6. [API](#api)
-7. [Security](#security)
-8. [Project structure](#project-structure)
-9. [Try both sides locally](#try-both-sides-locally)
-10. [Deploy to AWS](#deploy-to-aws)
-11. [Feature details](#feature-details)
-12. [Privacy and limits](#privacy-and-limits)
+4. [Architecture](#architecture)
+5. [System flow](#system-flow)
+6. [Data model](#data-model)
+7. [API](#api)
+8. [Security](#security)
+9. [Project structure](#project-structure)
+10. [Try both sides locally](#try-both-sides-locally)
+11. [Deploy to AWS](#deploy-to-aws)
+12. [Feature details](#feature-details)
+13. [Privacy and limits](#privacy-and-limits)
+
+## Project status
+
+*Last updated 30 December 2026.*
+
+| | |
+| --- | --- |
+| **Live version** | Running on AWS in Sydney since 30 December 2026. It matches `main` at commit `8b215d9`. |
+| **Design** | The reading-room redesign by Arpan Biswas ([pull request #1](https://github.com/ayankrmondal2003-rgb/Bookloop/pull/1), merged 29 December 2026) |
+| **Built for** | [AWS Winter Hacks](https://www.wemakedevs.org/aws/winter) by WeMakeDevs, December 2026 |
+| **Team** | [ayankrmondal2003-rgb](https://github.com/ayankrmondal2003-rgb) (app, AWS and server) and [arpbiswas04-coder](https://github.com/arpbiswas04-coder) (redesign) |
+
+**Working now**
+
+- Browsing, search and filters, signed in or not, plus a demo shelf of 50 engineering textbooks with sample prices.
+- Accounts with email verification through Amazon Cognito.
+- Listing a book with four photos, ISBN scan and the price guide.
+- Pickup requests, private chat, reserving one copy, QR handover and two-way ratings.
+- My Shelf with saved books and wishlist alerts, and My activity with Buying and Selling tabs.
+- Reports, moderation, account deletion, English, Bengali and Hindi, and a day or night reading room.
+
+**Known limits**
+
+- Signed-out visitors see no **List a book** button. Selling starts after sign-in.
+- Email alerts stay off until the operator verifies a sender in Amazon SES.
+- On a slow first load, real listing photos can take a few seconds to appear.
+- Automated tests are kept outside this repository. After the redesign, a full sale was tested on a local copy, and the live site was checked while signed out.
+- The catalogue is loaded in one request, which suits a small rollout. A larger campus would need paginated search.
+
+**Ideas for next steps**
+
+- Bring back a **List a book** shortcut for signed-out visitors that leads to sign-up.
+- Add the automated tests to the repository and run them on every pull request.
+- Turn on email alerts with Amazon SES.
 
 ## The problem
 
@@ -31,35 +66,48 @@ BookLoop answers both. Four photos show the actual copy, including notes or dama
 
 ## What BookLoop does
 
-The front page changes with the person using it.
+BookLoop is set in a reading room. The lamp at the top switches between a **night** room (dark) and a **day** room (light).
 
-| Who | What they see | What they can do |
-| --- | --- | --- |
-| **Visitor** | Campus figures, how the swap works | Browse, search, open listings, share links |
-| **Buyer** | Requests, pickups, saved books, alert matches | Request a pickup, chat, show the pickup QR, rate the seller |
-| **Seller** | Requests to answer, next handover, own listings | List a book or a set, accept a request, verify the QR, rate the buyer |
-| **Moderator** | Reported listings and people | Review reports, hide or restore listings |
+| Screen | What it shows |
+| --- | --- |
+| **Home** | Floating textbook covers around the headline, subject shortcuts and **View Collections** |
+| **Browse** | Books on 3D shelves with search and filters. Selecting a book opens it like a reader, then **View details** shows photos, price and pickup |
+| **My Shelf** | Books saved for later, plus **Alerts** for wishlist searches |
+| **My activity** | **Buying** and **Selling** tabs with request counts, the next pickup, saved books and recent messages |
+| **Profile menu** | Sign in or out, language, appearance, email alerts and account deletion |
 
-Every signed-in student can buy and sell, and can switch between the **Buying** and **Selling** views.
+Every signed-in student can buy and sell. Moderators can also review reported listings and people.
 
 ### Desktop walkthrough
 
-On the [live site](https://1ivlqtpu90.execute-api.ap-southeast-2.amazonaws.com/), choose **Demo campus** to explore the engineering catalogue. These practice books have sample prices and simulated pickups. Select a screenshot to see it at full size.
+On the [live site](https://1ivlqtpu90.execute-api.ap-southeast-2.amazonaws.com/), the demo shelf holds engineering textbooks with sample prices and simulated pickups. Select a screenshot to see it at full size.
 
-| Campus overview in light mode | Engineering catalogue in dark mode |
+| Browse at night | Browse by day |
 | --- | --- |
-| [![Campus dashboard with a subject breakdown, asking-price chart and guides for buyers and sellers](docs/campus-overview.jpg)](docs/campus-overview.jpg) | [![Demo campus showing engineering textbook covers, authors, subjects and sample prices](docs/engineering-catalogue.jpg)](docs/engineering-catalogue.jpg) |
-| **Filter by course, semester or budget** | **Inspect a book before requesting pickup** |
-| [![Book filters with a maximum price of ₹300 and options for condition, offer type, course and semester](docs/book-filters.jpg)](docs/book-filters.jpg) | [![Aerospace Structures with a ₹150 sample price, practice notice and Open Textbook Library credit](docs/book-details.jpg)](docs/book-details.jpg) |
+| [![Browse books at night: two rows of colourful 3D textbook covers on a dark wall with a lit lamp](docs/browse-night.jpg)](docs/browse-night.jpg) | [![Browse books by day: the same textbook shelves on a warm cream wall with sunlight](docs/browse-day.jpg)](docs/browse-day.jpg) |
+| **Book details** | **My Shelf** |
+| [![Book details for Introduction to Mechanical Engineering Design with its cover, a practice-only badge, the Demo campus and a ₹200 sample price](docs/book-details.jpg)](docs/book-details.jpg) | [![My Shelf at night with eight saved textbooks on two wooden shelves and an Alerts button](docs/shelf-night.jpg)](docs/shelf-night.jpg) |
+| **My activity, Buying tab** | **Cancel a pickup** |
+| [![My activity by day with request counts, an empty requests panel, the next pickup and books saved for later](docs/activity-day.jpg)](docs/activity-day.jpg) | [![Cancel pickup dialog showing the book, the library entrance meeting point and the time, with Cancel pickup and Keep it buttons](docs/cancel-pickup.jpg)](docs/cancel-pickup.jpg) |
+
+<details>
+<summary><b>More desktop screenshots</b></summary>
+
+| My Shelf by day | My activity at night |
+| --- | --- |
+| [![My Shelf by day with eight saved textbooks on wooden shelves](docs/shelf-day.jpg)](docs/shelf-day.jpg) | [![My activity at night with the Buying tab selected](docs/activity-night.jpg)](docs/activity-night.jpg) |
+| **Opening screen** | |
+| [![BookLoop wordmark in white and gold with an infinity loop, shown while the app opens](docs/launch.jpg)](docs/launch.jpg) | |
+
+</details>
 
 ### Mobile walkthrough
 
-Follow one copy of *Engineering Signals* through the local demo. Select any screenshot to see it at full size.
-
-| 1. Set a price | 2. Request a pickup | 3. Agree on a meeting point |
+| Home at night | Home by day | Browse |
 | :--- | :--- | :--- |
-| [![Seller form suggesting ₹440 for a book in good condition that costs ₹800 new](docs/price-guide.png)](docs/price-guide.png) | [![Buyer requesting Engineering Signals at the library entrance at 1 pm](docs/pickup-request.png)](docs/pickup-request.png) | [![Buyer and seller agreeing in the pickup chat to meet by the front steps](docs/pickup-chat.png)](docs/pickup-chat.png) |
-| The seller notes the highlighting and accepts the ₹440 suggestion. | The buyer chooses a public place and a daytime slot. | The two students confirm the exact spot without exchanging phone numbers. |
+| [![Phone home screen at night with floating books, the lamp and View Collections](docs/mobile-home-night.jpg)](docs/mobile-home-night.jpg) | [![Phone home screen by day in the light reading room](docs/mobile-home-day.jpg)](docs/mobile-home-day.jpg) | [![Phone Browse books screen with four textbook covers and page 1 of 13](docs/mobile-browse.jpg)](docs/mobile-browse.jpg) |
+| **Filters** | **My Shelf at night** | **My Shelf by day** |
+| [![Phone filter panel with college, sort, listing type, condition, offer type, course, semester and maximum price](docs/mobile-filters.jpg)](docs/mobile-filters.jpg) | [![Phone My Shelf at night with saved textbooks on shelves](docs/mobile-shelf-night.jpg)](docs/mobile-shelf-night.jpg) | [![Phone My Shelf by day with saved textbooks on shelves](docs/mobile-shelf-day.jpg)](docs/mobile-shelf-day.jpg) |
 
 ## Architecture
 
@@ -266,7 +314,7 @@ erDiagram
 | Catalog table, `wishes:` records | One account's wishlist alerts and preferences |
 | Limits table | Action counters that expire by themselves, plus lasting counters where needed |
 | S3, `photos/` | Re-encoded JPEG photos |
-| Browser storage | Saved books, language and appearance. The sign-in token lasts for the tab session |
+| Browser storage | My Shelf, language and appearance. The sign-in token lasts for the tab session |
 
 Accounts live in Cognito. Listing and request records use an account identifier, not an email address.
 
@@ -318,9 +366,11 @@ An optional shared demo adds `POST /api/demo/{id}/requests`.
 │   └── requirements.txt
 ├── web/
 │   ├── index.html        Page shell
-│   ├── styles.css        Design, light and dark
+│   ├── styles.css        Base styles and dialogs
+│   ├── storefront.css    Reading-room design, day and night
 │   ├── app.js            Screens and navigation
-│   ├── home.js           Visitor, buyer and seller front pages
+│   ├── orbit.js          Home page, 3D shelves, book reader and lamp
+│   ├── home.js           Activity, pickup and inbox panels
 │   ├── store.js          API calls and sign-in
 │   ├── sell.js           Listing form and camera
 │   ├── photos.js         Photo checks and compression
@@ -328,7 +378,7 @@ An optional shared demo adds `POST /api/demo/{id}/requests`.
 │   ├── extras.js         Sharing, reports, edits and account settings
 │   ├── prefs.js          English, Bengali, Hindi and appearance
 │   ├── sw.js             Offline app shell
-│   ├── art/              Illustrations and icons
+│   ├── art/              Reading-room backgrounds, illustrations and icons
 │   └── fonts/
 ├── docs/                 Images for this page
 ├── scanner.js            Source for the ISBN and QR bundle
@@ -404,10 +454,10 @@ sam deploy --guided --region ap-southeast-2 --capabilities CAPABILITY_IAM
 | Suggest another pickup time | My activity. The time changes only when both people agree |
 | Report a listing or person | Book details or a pickup request |
 | College email badge | Shown when a verified address ends in `.edu`, `.ac.xx` or `.edu.xx`. It does not prove current enrolment |
-| Email alerts | Account menu. Off until each person turns them on |
-| Delete my account | Account menu. Removes listings, photos, messages and alerts, and cancels open pickups |
-| English, Bengali and Hindi | Account menu or footer. Main labels are translated; longer help text stays in English |
-| Light and dark appearance | Account menu or footer |
+| Email alerts | Profile menu. Off until each person turns them on |
+| Delete my account | Profile menu. Removes listings, photos, messages and alerts, and cancels open pickups |
+| English, Bengali and Hindi | Profile menu. Main labels are translated; longer help text stays in English |
+| Day and night reading room | The hanging lamp, or the profile menu |
 | Install on a phone | Browser menu → Add to Home screen |
 
 A listing reported by three different accounts is hidden until a moderator reviews it. Reporters stay anonymous to the other person and to moderators. In the local demo, both students can open the review screen. Local emails are saved in the local database and never sent.
@@ -424,8 +474,8 @@ A listing reported by three different accounts is hidden until a moderator revie
 - **Seller dashboard** under **My activity > Selling** filters listings by availability, reservation and handover. **Needs reply** counts books with at least one unexpired pending request. The handover total adds asking prices for completed sales. Practice listings are separate and payments are untracked.
 - **Search** combines words in any order across title, author, subject, edition and college. Try a course abbreviation such as DSA for Data Structures and Algorithms.
 - **Price guide** runs in the browser. A nearest-neighbour model uses three to five completed sale listings from other accounts with the same normalized title and author. It favours similar edition, condition and college, adjusts asking prices for wear and, where available, new-copy prices, then takes the median. It excludes practice records. With fewer than three comparable listings, the guide uses 70% of new price for Like new, 55% for Good, 40% for Fair or 25% for Well worn. Final payments are unknown. Sellers choose whether to apply the suggestion.
-- **Wishlist alerts** live under **Saved > New alert**. Search by title, author or subject and optionally set a college, offer type or maximum price. Up to 12 alerts sync per account. Opening matches marks them seen. Only available listings from other people qualify. Demos and samples are excluded. A dot on Saved indicates unseen matches. An empty search result also offers a shortcut to create an alert.
-- **Test an alert** under Saved by selecting **Test alert** on a wishlist rule. Leave the page open. After eight seconds the server includes a private example in your next account check. Look for a new match and a notification within about 30 seconds. The test permits polling for up to 45 seconds in a background tab, subject to browser throttling. Open the match or select **End test** to clear it. The example expires after five minutes, cannot be reserved and never enters the public catalogue.
+- **Wishlist alerts** live under **My Shelf > Alerts > New alert**. Search by title, author or subject and optionally set a college, offer type or maximum price. Up to 12 alerts sync per account. Opening matches marks them seen. Only available listings from other people qualify. Demos and samples are excluded. A dot on My Shelf indicates unseen matches. An empty search result also offers a shortcut to create an alert.
+- **Test an alert** under **My Shelf > Alerts** by selecting **Test alert** on a wishlist rule. Leave the page open. After eight seconds the server includes a private example in your next account check. Look for a new match and a notification within about 30 seconds. The test permits polling for up to 45 seconds in a background tab, subject to browser throttling. Open the match or select **End test** to clear it. The example expires after five minutes, cannot be reserved and never enters the public catalogue.
 - **Pickup chat** opens from a real request in **My activity**. Each request has a separate conversation between its requester and the book owner. Pending requests with future slots and accepted pickups allow messages. Other conversations become read-only. Each thread holds up to 30 messages of 240 characters each. Avoid sharing contact details, payment information or pickup codes. Messages are stored as text with the request and remain in storage after withdrawal. They are not end-to-end encrypted.
 - **Updates** use the existing 15-second checks while a signed-in tab is visible. An open chat checks for replies without replacing your draft. Other dialogs pause updates. Alerts and chat require the server. There are no background push notifications. Email is sent only if the operator sets a sender and the person turns it on. On AWS, sending messages, wishlist changes and other updates share a limit of 40 actions per account per hour. Opening or refreshing a chat has its own limit of 240, and pickup codes and handovers have their own limit of 40.
 - **ISBN lookup** is optional in the Details step. Scan the back photo, use a close-up or type an ISBN. Choose **Look up** to query [Open Library](https://openlibrary.org/dev/docs/api/books) with the ISBN. BookLoop checks the author credit and [Open Library Search](https://openlibrary.org/dev/docs/api/search) for missing names. If metadata is incomplete, it checks [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) for a matching book ISBN. Manual edits are retained. Images stay on the device during scanning. Verify suggestions before publishing.
@@ -439,7 +489,7 @@ A listing reported by three different accounts is hidden until a moderator revie
 <details>
 <summary><b>Try a wishlist alert</b></summary>
 
-On the live site, sign in and open **Saved > New alert**. Enter a subject such as Engineering and select **Create alert**. Choose **Test alert** next to that rule and leave the page open. Within about 30 seconds, look for the new-match count and a notification. Open the match to clear the private example. Your alert stays active and no book is published.
+On the live site, sign in and open **My Shelf > Alerts > New alert**. Enter a subject such as Engineering and select **Create alert**. Choose **Test alert** next to that rule and leave the page open. Within about 30 seconds, look for the new-match count and a notification. Open the match to clear the private example. Your alert stays active and no book is published.
 
 The AWS site runs in Sydney. A fresh local checkout starts with an empty catalogue and two local student profiles. The optional engineering catalogue, seller configuration and standalone offline preview are excluded from this repository.
 
