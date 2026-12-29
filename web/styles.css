@@ -3,7 +3,7 @@
 @font-face{font-family:Fraunces;font-weight:700;src:url(fonts/Fraunces_700Bold.ttf)}
 *{box-sizing:border-box}
 /* Library colours. The hero keeps the dark set in both appearances. */
-:root,.hero,[data-page=browse]:not(.searching) #header,[data-page=browse]:not(.searching) #search{--ink:#f7f3e9;--soft:#d3d6de;--blue:#ffc857;--line:#ffffff1a;--muted:#a3acc0;--pale:#ffffff0f;--surface:#ffffff0a;--card:#161f36;--page:#0d1322;--under:#0d1322;--glass:#1119308c;--bottom:#111930;--mat:#1c2740;--input:#ffffff0a;--hover:#ffffff40;
+:root,.hero{--ink:#f7f3e9;--soft:#d3d6de;--blue:#ffc857;--line:#ffffff1a;--muted:#a3acc0;--pale:#ffffff0f;--surface:#ffffff0a;--card:#161f36;--page:#0d1322;--under:#0d1322;--glass:#1119308c;--bottom:#111930;--mat:#1c2740;--input:#ffffff0a;--hover:#ffffff40;
 --fill:#ffc857;--on-fill:#1c1406;--press:#ffd988;--toast:#f7f3e9;--toast-text:#1c1406;--green:#9cc8ff;--mint:#7fb0ee2b;--amber:#ffb48a;--cream:#f2804926;--orange:#f28049;--field:#ffffff38;--chip:#f7f3e9;--chip-text:#1c1406;--s0:#ffc857;--s1:#7fb0ee;--s2:#e07a68;--s3:#5a678a;--bar:#ffffff2e}
 :root{color-scheme:dark}
 :root[data-theme=light]{color-scheme:light;--ink:#172038;--soft:#3b4560;--blue:#80520a;--line:#1720381f;--muted:#59637c;--pale:#eceff7;--surface:#fff;--card:#fff;--page:#f6f7fb;--under:#f6f7fb;--glass:#ffffffd9;--bottom:#fff;--mat:#e0e5f0;--input:#fff;--hover:#80520a66;--toast:#172038;--toast-text:#fff;--green:#1d4f8f;--mint:#dbe8fb;--amber:#7b4a0c;--cream:#fdf0d3;--field:#a9b2c6;--chip:#172038;--chip-text:#fff;--s0:#eda71f;--s1:#80520a;--s2:#e07a68;--s3:#b9c1d4;--bar:#cdd5e6}

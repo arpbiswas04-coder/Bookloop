@@ -3,18 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d1322">
+  <meta name="theme-color" content="#121212">
   <meta name="description" content="Find used textbooks on campus and arrange a winter break pickup.">
   <title>BookLoop · Winter Book Swap</title>
-  <link rel="icon" href="art/mark.svg">
+  <link rel="icon" href="art/loop.svg">
   <link rel="apple-touch-icon" href="art/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <script src="prefs.js"></script>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="storefront.css">
 </head>
 <body>
+  <svg class="lens-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <linearGradient id="foil" x2="0" y2="1">
+        <stop stop-color="var(--gold-edge)"/><stop offset=".52" stop-color="var(--gold)"/><stop offset="1" stop-color="var(--gold-base)"/>
+      </linearGradient>
+      <path id="infinity" pathLength="100" d="M130 65C105 27 90 12 60 12A53 53 0 1 0 60 118C90 118 105 103 130 65S170 12 200 12A53 53 0 1 1 200 118C170 118 155 103 130 65Z"/>
+      <g id="lettering" fill="none" stroke-width="20" stroke="currentColor">
+        <path d="M12 157V19H74C133 19 129 86 74 86H12M74 86C142 86 139 157 76 157H12V145"/>
+        <circle cx="214" cy="108" r="51"/><circle cx="354" cy="108" r="51"/>
+        <path d="M445 2V167M445 124L536 47M477 97L531 167"/>
+        <g stroke="url(#foil)">
+          <path d="M574 10V157H669M961 47V216"/>
+          <circle cx="1014" cy="106" r="53"/>
+        </g>
+      </g>
+
+      <filter id="menu-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage id="lens-map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="offsets"/>
+        <feDisplacementMap in="SourceGraphic" in2="offsets" xChannelSelector="R" yChannelSelector="G" scale="0"/>
+      </filter>
+      <filter id="profile-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage id="profile-map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="offsets"/>
+        <feDisplacementMap in="SourceGraphic" in2="offsets" xChannelSelector="R" yChannelSelector="G" scale="0"/>
+      </filter>
+      <filter id="filter-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage id="filter-map" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="offsets"/>
+        <feDisplacementMap in="SourceGraphic" in2="offsets" xChannelSelector="R" yChannelSelector="G" scale="0"/>
+      </filter>
+    </defs>
+  </svg>
+  <div id="launch" role="status" aria-label="Opening BookLoop">
+    <svg class="wordmark" viewBox="0 0 1080 218" aria-hidden="true">
+      <use href="#lettering"/>
+      <g transform="translate(670 41)" fill="none" stroke-width="19">
+        <use href="#infinity" stroke="url(#foil)"/>
+        <use class="glint" href="#infinity"/>
+      </g>
+    </svg>
+    <div id="launch-error" hidden>
+      <h1>BookLoop couldn’t open</h1>
+      <p></p>
+      <button id="retry" class="btn primary">Try again</button>
+    </div>
+  </div>
   <header id="header"></header>
-  <main id="main" class="wrap"><p class="empty">Opening BookLoop…</p></main>
+  <main id="main" class="wrap"></main>
   <footer class="wrap" id="footer"></footer>
   <dialog id="panel" aria-labelledby="panelTitle"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
@@ -26,5 +71,6 @@
   <script src="features.js"></script>
   <script src="extras.js"></script>
   <script src="home.js"></script>
+  <script src="orbit.js"></script>
 </body>
 </html>

@@ -22,15 +22,15 @@ function capture(index=draft.index,message='') {
   modal('List a book',`${steps(0)}
     <div class="capture-head"><h3>${label}</h3><small>${index+1} / 4</small></div><p>${views[index][1]}</p>
     ${photo?`<div class="preview"><img src="${photo.data}" alt="${label}"></div>`:
-      `<div class="guide ${index===2?'spine':''}"><div>${icon('book',38)}</div><span>Keep the entire ${['cover','back','spine','page'][index]} visible</span></div>`}
+      `<div data-view="${index}" class="guide ${index===2?'spine':''}"><div>${icon('book',38)}</div><span>Keep the entire ${['cover','back','spine','page'][index]} visible</span></div>`}
     ${warning?`<div class="warning" role="alert"><strong>Retake recommended</strong> ${esc(photo.warnings.join(' '))}</div>`:
       photo?`<p class="advice checked">${icon('check',15)}<span>${photo.warnings.length?'Manually reviewed':'Photo added'} · Check that the wear is visible.</span></p>`:''}
     ${message?`<p class="warning" role="alert">${esc(message)}</p>`:''}
     <div class="slots">${views.map(([view],i)=>`<button data-do="slot" data-n="${i}" class="${index===i?'chosen':''}" aria-label="${view}">
       <span class="shot">${draft.photos[i]?`<img src="${draft.photos[i].data}" alt="">${draft.photos[i].reviewed?'':icon('alert',16)}`:icon('camera')}</span>
       <small>${shortViews[i]}</small></button>`).join('')}</div>
-    <div class="capture-tools">${btn(photo?'Retake':'Take photo','camera','secondary')}
-      ${btn('Choose file','file','secondary')}</div>
+    <div class="capture-tools">${btn(icon('camera',18)+(photo?'Retake':'Take photo'),'camera','primary')}
+      ${btn(icon('plus',17)+'Choose file','file','secondary')}</div>
     <input hidden id="upload" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
     <input hidden id="native" type="file" accept="image/*" capture="environment">
     <p class="help">Use your own photos. For a set, show every book in the cover and spine photos. Keep names and contact details out of view. We check light and focus on this device and remove location metadata.</p>`,
@@ -44,7 +44,7 @@ async function openCamera() {
   const i=draft.index;
   modal(views[i][0],`<p>${views[i][1]}</p>
     <div class="camera ${i===2?'spine':''}"><video playsinline muted autoplay></video><div class="corners"></div></div>
-    <p class="caption" id="meter" aria-live="polite">Starting camera…</p>
+    <p class="caption" id="meter" aria-live="polite">${waitMark()}Starting camera…</p>
     ${btn(icon('camera')+' Capture photo','shutter','primary full','disabled')}
     ${btn('Use a file instead','fallback','secondary full')}`,'seller screen','return');
   const token=cameraVersion;
@@ -68,13 +68,14 @@ async function openCamera() {
 async function receivePhoto(fn) {
   if(busy||!draft)return;
   busy=true;
+  const finish=pending(document.querySelector('[data-do=file]'));
   const i=draft.index;
   try {
     draft.photos[i]=await fn();
     capture(i);
   } catch(error) {
     capture(i,error.message||'Try another photo.');
-  } finally {busy=false;}
+  } finally {finish();busy=false;}
 }
 function receiveFile(file) {return receivePhoto(()=>prepareFile(file));}
 function showDetails() {

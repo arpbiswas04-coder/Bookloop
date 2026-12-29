@@ -50,7 +50,7 @@ async function decodePhoto(blob,isbn) {
 async function scanPhoto(blob,isbn) {
   const field=$(isbn?'#isbn':'#handover-code');
   const status=$(isbn?'#isbn-feedback':'#qr-feedback');
-  status.textContent='Reading image…';
+  status.innerHTML=waitMark()+'Reading image…';
   try {
     const value=await decodePhoto(blob,isbn);
     if(!field.isConnected) return;
@@ -240,10 +240,10 @@ async function checkActivity() {
     const asked=items=>new Set(items.flatMap(b=>b.requests.filter(r=>r.proposal&&r.proposal.by!==roleOf(b)).map(r=>r.id+JSON.stringify(r.proposal))));
     const earlier=asked(before),newTime=[...asked(latest)].some(key=>!earlier.has(key));
     books=latest;
-    if(page==='activity'||page==='saved') render();
+    if(inInbox()||page==='activity'||page==='saved') render();
     else {
       header();
-      if(!filters.college||campuses().includes(filters.college)) { grid();updateHome(); }
+      if(!filters.college||campuses().includes(filters.college)) grid();
       else { filters.college='';render(); }
     }
     if(incoming) tell('New message - '+incoming.title);
@@ -278,29 +278,35 @@ function matchesBook(book,terms) {
     (term.length>=2&&initials.includes(term)));
 }
 
-let sellerFilter='all';
+let activityFilter='all';
 function needsReply(book) {
   return book.requests.some(r=>r.status==='pending'&&future(r));
 }
-function sellerOverview(selling) {
-  const real=selling.filter(b=>!b.demo&&!b.sample);
-  const groups=[
-    ['all','All listings',selling],
-    ['pending','Needs reply',real.filter(needsReply)],
-    ['available','Available',real.filter(b=>b.status==='available')],
-    ['reserved','Reserved',real.filter(b=>b.status==='reserved')],
-    ['completed','Handed over',real.filter(b=>b.status==='completed')]
+function activityOverview(items,sell) {
+  const real=items.filter(genuine);
+  const practice=items.filter(b=>!genuine(b));
+  const groups=sell?[
+    ['all','All listings',items,'tome'],
+    ['pending','Needs reply',real.filter(needsReply),'bell'],
+    ['available','Available',real.filter(b=>b.status==='available'),'book'],
+    ['reserved','Reserved',real.filter(b=>b.status==='reserved'),'cal'],
+    ['completed','Handed over',real.filter(b=>b.status==='completed'),'check']
+  ]:[
+    ['all','All requests',items,'bag'],
+    ['pending','Awaiting reply',real.filter(needsReply),'clock'],
+    ['accepted','Confirmed',real.filter(b=>b.requests.some(r=>r.status==='accepted')),'cal'],
+    ['completed','Collected',real.filter(b=>b.requests.some(r=>r.status==='completed')),'check'],
+    ['closed','Closed',real.filter(b=>!b.requests.some(activeRequest)),'x']
   ];
-  const practice=selling.filter(b=>b.demo||b.sample);
-  if(practice.length) groups.push(['practice','Practice',practice]);
-  const current=groups.find(([key])=>key===sellerFilter)||groups[0];
-  const total=real.reduce((sum,b)=>sum+(b.status==='completed'&&(b.listingType||'sale')==='sale'?Number(b.price):0),0);
-  const html=`<section class="seller-summary" aria-label="Seller dashboard">
-    <div class="seller-stats">${groups.map(([key,label,items])=>btn(
-      `<strong>${items.length}</strong>${label}`,'seller-filter','metric',
+  if(practice.length)groups.push(['practice','Practice',practice,'tome']);
+  const current=groups.find(([key])=>key===activityFilter)||groups[0];
+  const sales=real.filter(b=>b.status==='completed'&&(b.listingType||'sale')==='sale');
+  const total=sales.reduce((sum,b)=>sum+Number(b.price),0);
+  const html=`<section class="desk-summary" aria-label="${sell?'Selling':'Buying'} overview">
+    <div class="desk-metrics">${groups.map(([key,label,group,glyph])=>btn(
+      `<span>${icon(glyph,16)}${label}</span><strong>${group.length}</strong>`,'activity-filter','metric',
       `data-filter="${key}" aria-pressed="${key===current[0]}"`)).join('')}</div>
-    <p>Completed sales &middot; <strong>${money(total)}</strong> in asking prices. Excludes exchanges and donations.</p>
-    ${practice.length?'<p>Practice books appear only in All listings and Practice. Their prices are excluded.</p>':''}
+    ${sell&&sales.length?`<p>Completed sales · ${money(total)} in asking prices</p>`:''}
     </section>`;
   return {html,items:current[2]};
 }
@@ -419,10 +425,10 @@ async function openChat(book,rid) {
   modal(book.mine?'Chat with buyer':'Chat with seller',`<div class="thread">
     <div class="chat-book">${imageFor(book)}<div><strong class="title">${esc(book.title)}</strong><span>${when(req)}</span><span class="muted">${esc(req.place)}</span></div></div>
     <p class="caution">${icon('shield',18)}<span>This chat is for you and your pickup partner. Keep contact details and pickup codes private.</span></p>
-    <div id="messages" role="log" aria-label="Pickup messages">Loading messages...</div></div>`,'screen chat','',{lead:'left',
+    <div id="messages" role="log" aria-label="Pickup messages">${waitMark()}Loading messages...</div></div>`,'screen chat','',{lead:'left',
     foot:`<form id="chat" data-id="${book.id}" data-request="${rid}">
       <textarea required name="message" rows="1" maxlength="240" aria-label="Message" placeholder="Ask about the book or meeting point"></textarea>
-      <button class="btn primary" disabled aria-label="Send message">${icon('right',22)}</button>
+      <button class="btn primary" disabled aria-label="Send message">${icon('send',20)}</button>
     </form><p class="help"><span id="chat-status"></span> · Updates every 15 seconds</p>`});
   await syncChat($('#chat'));
 }
@@ -452,7 +458,7 @@ async function syncChat(form,text) {
     form.hidden=!data.open;
     $('#chat-status').textContent=data.open?data.messages.length+' of 30 messages':'This conversation is read-only.';
     $('#error').hidden=true;
-    if(page==='activity') render(); else header();
+    if(inInbox()||page==='activity') render(); else header();
   } catch(error) {
     if(form.isConnected&&panel.open) {
       if(error.code===401) {location.reload();return;}

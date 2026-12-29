@@ -154,7 +154,7 @@ function rescheduleForm(b,r) {
 /* Account settings */
 function preferenceControls() {
   return `<label>Language<select data-pref="lang">${Object.entries(prefs.languages).map(([k,v])=>option(k,v,prefs.lang)).join('')}</select></label>
-    <label>Appearance<select data-pref="theme">${[['system','Same as device'],['light','Light'],['dark','Dark']].map(([k,v])=>option(k,v,prefs.theme)).join('')}</select></label>`;
+    <label>Appearance<select data-pref="theme">${[['system','Same as device'],['light','Light'],['dark','Obsidian']].map(([k,v])=>option(k,v,prefs.theme)).join('')}</select></label>`;
 }
 document.addEventListener('change',e=>{
   const key=e.target.dataset?.pref;
