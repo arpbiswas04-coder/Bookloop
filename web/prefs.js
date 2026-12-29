@@ -10,6 +10,7 @@ const prefs=(()=>{
   function paint() {
     const dark=state.theme==='dark'||(state.theme==='system'&&system.matches);
     root.dataset.theme=dark?'dark':'light';
+    document.querySelector('.pendant')?.setAttribute('aria-checked',String(dark));
     document.querySelectorAll('[data-pref="theme"]').forEach(select=>select.value=state.theme);
     root.lang=state.lang==='en'?'en-IN':state.lang;
     document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark?'#121212':'#f5f2ea');
@@ -19,6 +20,7 @@ const prefs=(()=>{
     try { localStorage.setItem('bl:'+(key==='theme'?'look':key),JSON.stringify(value)); } catch {}
     paint();
   };
+  document.addEventListener('DOMContentLoaded',paint,{once:true});
   system.addEventListener('change',paint);
   paint();
   return state;

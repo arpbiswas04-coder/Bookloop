@@ -281,12 +281,16 @@ const storefront=(()=>{
         stage.prepend(ledge);
       }
     }
-    let gridTop;
+    let gridTop, lampClearance=0;
     function sizes(){
       W=stage.clientWidth; H=stage.clientHeight; MOB=W<=760;
       if(mode==='grid')gridTop=MOB?210:Math.ceil($('.catalog-title',stage).offsetHeight)+136;
       BW=MOB?Math.min(W*.30,140):Math.min(W*.128,mode==='orbit'?260:230);
       BH=BW*1.327;
+      if(mode==='orbit'){
+        const lamp=document.querySelector('.pendant');
+        lampClearance=lamp.offsetWidth/2+12;
+      }
       for(const [key,val] of Object.entries({w:BW,h:BH,d:BW*.085})) track.style.setProperty('--'+key,val+'px');
       const capacity=capacityFor(MOB);
       if(size!==capacity){
@@ -549,6 +553,17 @@ const storefront=(()=>{
           // cursor repel
           const dx=x-px, dy=y-py, dist=Math.hypot(dx,dy), R=BW*1.25;
           if(!b.hov&&dist>0&&dist<R&&!drag){const f=(1-dist/R)*BW*.35;x+=dx/dist*f;y+=dy/dist*f}
+          // Keep the top arc clear of the pendant, including the rotated cover corners.
+          if(qy<0){
+            const radius=Math.hypot(BW,BH)*.5*(MOB?.8:1.1);
+            const edge=(Math.abs(x-cx)-radius-lampClearance)/(BW*.6);
+            const u=Math.max(0,Math.min(1,edge));
+            y-=Math.max(0,y+radius)*(1-u*u*(3-2*u));
+          }else if(H<540){
+            // Route the lower arc below the subject shortcuts on landscape phones.
+            const edge=Math.max(0,Math.min(1,(Math.abs(x-cx)-W*.23)/(W*.16)));
+            y+=Math.max(0,H+BH*.35-y)*(1-edge*edge*(3-2*edge));
+          }
           Object.assign(tg,{x,y,z:b.hov?70:0,rz:b.tilt+sway+(b.hov?-b.tilt*.55:0),rx:(my-.5)*-16+(b.hov?-6:0),ry:(mx-.5)*22+(b.hov?8:0),s:(MOB?.74:Math.min(1,H*.26/BW))*(1-lift*.25)*(b.hov?1.07:1),o:1,open:b.hov?.06:0});
         }else if(personal){
           const {cols,pitch,height,first,gap,scale}=shelf;

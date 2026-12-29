@@ -176,6 +176,59 @@ function pending(button){
   },240);
   return ()=>{clearTimeout(timer);button.removeAttribute('aria-busy');button.querySelector(':scope > .wait-mark')?.remove();};
 }
+// Stretch only the cord. The shade follows the pointer and springs back on release.
+function bindLamp(lamp){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let gesture=null,frame=0,pull=0,handledPull=false;
+  function position(y){
+    pull=y;
+    lamp.style.setProperty('--pull',y.toFixed(2)+'px');
+  }
+  function bounce(velocity){
+    cancelAnimationFrame(frame);
+    if(reduced.matches){position(0);return;}
+    const start=performance.now(),initial=pull;
+    // Damped spring in seconds, independent of display refresh rate.
+    function tick(now){
+      const t=Math.max(0,(now-start)/1000);
+      if(t>=.78||reduced.matches){position(0);return;}
+      const y=initial*Math.cos(19*t)+(velocity+8*initial)/19*Math.sin(19*t);
+      position(y*Math.exp(-8*t));
+      frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  lamp.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||gesture)return;
+    cancelAnimationFrame(frame);
+    handledPull=false;
+    lamp.setPointerCapture(e.pointerId);
+    gesture={id:e.pointerId,y:e.clientY,initial:pull,limit:Math.min(52,lamp.offsetWidth*.5)};
+  });
+  lamp.addEventListener('pointermove',e=>{
+    if(gesture?.id!==e.pointerId||reduced.matches)return;
+    const {y,initial,limit}=gesture;
+    position(limit*Math.tanh(Math.max(0,initial+e.clientY-y)/limit));
+  });
+  function release(e){
+    if(gesture?.id!==e.pointerId)return;
+    handledPull=e.type==='pointerup'&&e.clientY-gesture.y>=8;
+    gesture=null;
+    bounce(0);
+    if(handledPull)lamp.click();
+  }
+  lamp.addEventListener('pointerup',release);
+  lamp.addEventListener('pointercancel',release);
+  lamp.addEventListener('lostpointercapture',release);
+  // Touch browsers can omit the click after a drag. Ignore a duplicate pointer
+  // click if release already activated the switch, but keep keyboard clicks.
+  lamp.addEventListener('click',e=>{
+    if(handledPull&&e.detail>0){e.stopPropagation();return;}
+    if(pull<6)bounce(440);
+  });
+}
+bindLamp($('.pendant'));
+
 function header() {
   const inbound=books.some(b=>b.requests.some(r=>r.unread||(r.proposal&&r.proposal.by!==roleOf(b))||(b.mine&&r.status==='pending'&&future(r))));
   const fresh=newMatches().size,guest=mode==='aws'&&!token,account=mode==='aws'?(token?'Account':'Sign in'):students[user];
@@ -664,6 +717,9 @@ document.addEventListener('click',async e=>{
           await send('/api/books/'+b.id+'/withdraw',{});
           location.reload();
         }
+        break;
+      case 'lamp':
+        prefs.set('theme',document.documentElement.dataset.theme==='dark'?'light':'dark');
         break;
       case 'light-theme': case 'dark-theme':
         prefs.set('theme',action==='light-theme'?'light':'dark');

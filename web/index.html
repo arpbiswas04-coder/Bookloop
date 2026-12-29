@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="storefront.css">
 </head>
 <body>
+  <div class="reading-room" aria-hidden="true"></div>
   <svg class="lens-defs" width="0" height="0" aria-hidden="true">
     <defs>
       <linearGradient id="foil" x2="0" y2="1">
@@ -45,6 +46,7 @@
     </defs>
   </svg>
   <div id="launch" role="status" aria-label="Opening BookLoop">
+    <div class="reading-room" aria-hidden="true"></div>
     <svg class="wordmark" viewBox="0 0 1080 218" aria-hidden="true">
       <use href="#lettering"/>
       <g transform="translate(670 41)" fill="none" stroke-width="19">
@@ -59,6 +61,11 @@
     </div>
   </div>
   <header id="header"></header>
+  <button type="button" class="pendant" data-do="lamp" role="switch"
+        aria-checked="false"
+        aria-label="Reading lamp" title="Toggle light and dark mode">
+        <span class="shade" aria-hidden="true"></span>
+      </button>
   <main id="main" class="wrap"></main>
   <footer class="wrap" id="footer"></footer>
   <dialog id="panel" aria-labelledby="panelTitle"></dialog>
